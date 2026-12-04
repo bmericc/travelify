@@ -12,6 +12,9 @@ Text Domain: travelify
 
 == Changelog ==
 
+= 3.1.11 =
+* Fix: "-scaled" AVIF görseller için ölçeklenmemiş orijinalin JPEG'i de aranıyor
+
 = 3.1.10 =
 * Fix: beslemedeki AVIF görseller, yanında aynı adlı JPEG varsa onunla değiştiriliyor (Pinterest AVIF okumuyor)
 

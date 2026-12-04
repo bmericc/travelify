@@ -337,17 +337,22 @@ function travelify_feed_jpeg_sibling( $image ) {
 
 	$stem = substr( $url, strlen( $base ), -5 );
 
-	foreach ( array( '.jpg', '.jpeg' ) as $extension ) {
-		$file = $uploads['basedir'] . rawurldecode( $stem ) . $extension;
+	// A scaled AVIF may only have the JPEG of the unscaled original next to it.
+	$stems = array_unique( array( $stem, preg_replace( '/-scaled$/', '', $stem ) ) );
 
-		if ( file_exists( $file ) ) {
-			$size = wp_getimagesize( $file );
+	foreach ( $stems as $candidate ) {
+		foreach ( array( '.jpg', '.jpeg' ) as $extension ) {
+			$file = $uploads['basedir'] . rawurldecode( $candidate ) . $extension;
 
-			return array(
-				'url'    => $base . $stem . $extension,
-				'width'  => $size ? $size[0] : 0,
-				'height' => $size ? $size[1] : 0,
-			);
+			if ( file_exists( $file ) ) {
+				$size = wp_getimagesize( $file );
+
+				return array(
+					'url'    => $base . $candidate . $extension,
+					'width'  => $size ? $size[0] : 0,
+					'height' => $size ? $size[1] : 0,
+				);
+			}
 		}
 	}
 
