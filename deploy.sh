@@ -11,6 +11,8 @@ for site in "${SITES[@]}"; do
     WP_PATH="/var/www/${site}"
 
     echo "▶ ${site} güncelleniyor..."
+    # deploy.sh web'den indirilebildiği için sunucudaki çalışma kopyasına alınmaz.
+    ssh bmericc@192.168.0.82 "sudo git -C ${DIR} sparse-checkout set --no-cone '/*' '!/deploy.sh'"
     ssh bmericc@192.168.0.82 "sudo git -C ${DIR} pull origin main"
     echo "  ✓ Tema güncellendi"
 
