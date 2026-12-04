@@ -12,6 +12,9 @@ Text Domain: travelify
 
 == Changelog ==
 
+= 3.1.10 =
+* Fix: beslemedeki AVIF görseller, yanında aynı adlı JPEG varsa onunla değiştiriliyor (Pinterest AVIF okumuyor)
+
 = 3.1.9 =
 * Feat: beslemeler yazının tamamı yerine yalnızca özeti veriyor (Ayarlar > Okuma seçimi ne olursa olsun)
 * Feat: öne çıkarılan görsel RSS/Atom beslemesine ekleniyor (içerik/özet başında <img>, RSS2'de ayrıca tam boy <media:content>; görsel yoksa yazıdaki ilk görsel kullanılır)

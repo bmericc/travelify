@@ -307,6 +307,8 @@ function travelify_feed_media_content() {
 		return;
 	}
 
+	$image = travelify_feed_jpeg_sibling( $image );
+
 	$size = '';
 	if ( $image['width'] && $image['height'] ) {
 		$size = sprintf( ' width="%d" height="%d"', $image['width'], $image['height'] );
@@ -318,6 +320,38 @@ function travelify_feed_media_content() {
 	// The namespace is declared on the element itself, so it cannot collide with
 	// a plugin that declares xmlns:media on the feed root.
 	echo '<media:content xmlns:media="http://search.yahoo.com/mrss/" url="' . esc_url( $image['url'] ) . '"' . $size . $type . ' medium="image" />' . "\n";
+}
+
+/**
+ * Swap an AVIF upload for the JPEG saved next to it, since Pinterest and other
+ * importers do not read AVIF. Left unchanged when there is no such file.
+ */
+function travelify_feed_jpeg_sibling( $image ) {
+	$uploads = wp_get_upload_dir();
+	$base    = set_url_scheme( $uploads['baseurl'], 'https' );
+	$url     = set_url_scheme( $image['url'], 'https' );
+
+	if ( '.avif' !== strtolower( substr( $url, -5 ) ) || 0 !== strpos( $url, $base . '/' ) || false !== strpos( $url, '..' ) ) {
+		return $image;
+	}
+
+	$stem = substr( $url, strlen( $base ), -5 );
+
+	foreach ( array( '.jpg', '.jpeg' ) as $extension ) {
+		$file = $uploads['basedir'] . rawurldecode( $stem ) . $extension;
+
+		if ( file_exists( $file ) ) {
+			$size = wp_getimagesize( $file );
+
+			return array(
+				'url'    => $base . $stem . $extension,
+				'width'  => $size ? $size[0] : 0,
+				'height' => $size ? $size[1] : 0,
+			);
+		}
+	}
+
+	return $image;
 }
 
 /**
