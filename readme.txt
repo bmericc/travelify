@@ -12,6 +12,10 @@ Text Domain: travelify
 
 == Changelog ==
 
+= 3.1.9 =
+* Feat: beslemeler yazının tamamı yerine yalnızca özeti veriyor (Ayarlar > Okuma seçimi ne olursa olsun)
+* Feat: öne çıkarılan görsel RSS/Atom beslemesine ekleniyor (içerik/özet başında <img>, RSS2'de ayrıca tam boy <media:content>; görsel yoksa yazıdaki ilk görsel kullanılır)
+
 = 3.1.8 =
 * Fix: TikTok, Bluesky, Mastodon ve Threads için tema seçeneği varsayılanları eklendi — kaydedilmemiş ağ (ör. Mastodon) her istekte "Undefined array key" uyarısı veriyordu
 

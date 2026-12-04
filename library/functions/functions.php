@@ -276,6 +276,85 @@ function travelify_feed_redirect() {
 
 /****************************************************************************************/
 
+add_filter( 'the_excerpt_rss', 'travelify_feed_featured_image' );
+add_filter( 'the_content_feed', 'travelify_feed_featured_image' );
+/**
+ * Prepend the featured image to feed item bodies.
+ *
+ * Both filters are needed: Settings > Reading decides whether the feed carries
+ * the full text or the summary.
+ */
+function travelify_feed_featured_image( $content ) {
+	if ( ! has_post_thumbnail() ) {
+		return $content;
+	}
+
+	return '<p>' . get_the_post_thumbnail( null, 'large' ) . '</p>' . $content;
+}
+
+// Feeds carry only the excerpt, whatever Settings > Reading says.
+add_filter( 'pre_option_rss_use_excerpt', '__return_true' );
+
+add_action( 'rss2_item', 'travelify_feed_media_content' );
+/**
+ * Add the post image as <media:content>. Pinterest and other importers read the
+ * image from here rather than from the item body.
+ */
+function travelify_feed_media_content() {
+	$image = travelify_feed_item_image();
+
+	if ( ! $image ) {
+		return;
+	}
+
+	$size = '';
+	if ( $image['width'] && $image['height'] ) {
+		$size = sprintf( ' width="%d" height="%d"', $image['width'], $image['height'] );
+	}
+
+	$mime = wp_check_filetype( (string) wp_parse_url( $image['url'], PHP_URL_PATH ) );
+	$type = $mime['type'] ? sprintf( ' type="%s"', esc_attr( $mime['type'] ) ) : '';
+
+	// The namespace is declared on the element itself, so it cannot collide with
+	// a plugin that declares xmlns:media on the feed root.
+	echo '<media:content xmlns:media="http://search.yahoo.com/mrss/" url="' . esc_url( $image['url'] ) . '"' . $size . $type . ' medium="image" />' . "\n";
+}
+
+/**
+ * Full size image of the current feed item: the featured image, otherwise the
+ * first image in the post content, otherwise the first attached image.
+ *
+ * @return array|false Keys url, width, height. Width and height are 0 if unknown.
+ */
+function travelify_feed_item_image() {
+	$image_id = get_post_thumbnail_id();
+
+	if ( ! $image_id ) {
+		if ( preg_match( '/<img\b[^>]*?\ssrc=["\'](https?:\/\/[^"\']+)["\']/i', (string) get_post_field( 'post_content', get_the_ID() ), $match ) ) {
+			$url      = html_entity_decode( $match[1] );
+			$image_id = attachment_url_to_postid( $url );
+
+			// External or resized copy that maps to no attachment: use it as is.
+			if ( ! $image_id ) {
+				return array( 'url' => $url, 'width' => 0, 'height' => 0 );
+			}
+		} else {
+			$attached = get_attached_media( 'image', get_the_ID() );
+			$image_id = $attached ? reset( $attached )->ID : 0;
+		}
+	}
+
+	$source = $image_id ? wp_get_attachment_image_src( $image_id, 'full' ) : false;
+
+	if ( ! $source ) {
+		return false;
+	}
+
+	return array( 'url' => $source[0], 'width' => $source[1], 'height' => $source[2] );
+}
+
+/****************************************************************************************/
+
 add_action( 'pre_get_posts','travelify_alter_home' );
 /**
  * Alter the query for the main loop in home page
