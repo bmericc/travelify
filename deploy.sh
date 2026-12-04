@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Travelify tema deploy — estonya, avustralya, italya ve yunanistan sitelerine pull
+# Travelify tema deploy — estonya, avustralya, italya, yunanistan ve turkiyeguide sitelerine pull
 # ardından her sitenin docker container'ında WP Fastest Cache flush edilir.
 set -e
 
-SITES=("estonya" "avustralya" "italya" "yunanistan")
+SITES=("estonya" "avustralya" "italya" "yunanistan" "turkiyeguide")
 
 for site in "${SITES[@]}"; do
     DIR="/root/wordpress/sites/${site}/wp-content/themes/travelify"
